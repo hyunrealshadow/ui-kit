@@ -1,0 +1,112 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+
+import { Spinner } from "../spinner/spinner.js"
+
+/*
+ * Every variant has the same states, each one step of its scale (see the
+ * token notes in styles/tokens.css), after Primer and Radix Themes:
+ *   rest → hover → pressed (active) ; open = hover, kept while a popup the
+ *   button opened is showing ; focus-visible ring ; disabled at half
+ *   opacity with a not-allowed cursor ; loading: a spinner in place of the
+ *   leading icon, clicks blocked, full opacity, a progress cursor.
+ *
+ * Hover, pressed and open are guarded with not-disabled / not-data-disabled /
+ * not-aria-disabled: a disabled button keeps receiving the pointer (so the
+ * not-allowed cursor shows) and must not light up under it. Base UI marks a
+ * disabled button with any of the three, depending on the element rendered.
+ *
+ * Pages pick a variant and size and never restyle a state.
+ */
+const buttonRecipe = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-loading:cursor-progress data-loading:disabled:opacity-100 data-loading:data-disabled:opacity-100 data-loading:aria-disabled:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-loading:[&_[data-icon=inline-start]]:hidden",
+  {
+    variants: {
+      variant: {
+        // Filled variants draw their fill under the transparent border (bg-clip-border):
+        // clipped to the padding box it would be 2px smaller than an outline button,
+        // and painting the border the same color leaves an antialiasing seam.
+        default:
+          "bg-primary bg-clip-border text-primary-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-primary-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-primary-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-primary-hover",
+        secondary:
+          "bg-secondary bg-clip-border text-secondary-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-secondary-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-secondary-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-secondary-hover",
+        outline:
+          "border-border bg-background text-foreground shadow-xs not-disabled:not-data-disabled:not-aria-disabled:hover:bg-surface-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-surface-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-surface-hover dark:border-input dark:bg-input/30 dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-surface-hover dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-surface-active dark:not-disabled:not-data-disabled:not-aria-disabled:open:bg-surface-hover",
+        ghost:
+          "text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-secondary not-disabled:not-data-disabled:not-aria-disabled:active:bg-secondary-hover not-disabled:not-data-disabled:not-aria-disabled:open:bg-secondary",
+        destructive:
+          "bg-destructive-subtle bg-clip-border text-destructive not-disabled:not-data-disabled:not-aria-disabled:hover:bg-destructive-subtle-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-destructive-subtle-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-destructive-subtle-hover focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+        link: "text-primary-text link-underline",
+      },
+      size: {
+        default:
+          "h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+        lg: "h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-9",
+        "icon-xs":
+          "size-6 rounded-[min(var(--radius-md),8px)] in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md",
+        "icon-lg": "size-10",
+      },
+    },
+    compoundVariants: [
+      // A link sits in running text: no box of its own, whatever the size.
+      { variant: "link", className: "h-auto rounded-sm p-0 has-data-[icon]:p-0" },
+      // An icon button shows only the spinner while loading.
+      {
+        size: ["icon", "icon-xs", "icon-sm", "icon-lg"],
+        className: "data-loading:[&>svg:not([data-slot=button-spinner])]:hidden",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+// Merged here so links styled as buttons resolve conflicting utilities
+// (e.g. border-transparent vs border-border) exactly as Button does.
+function buttonVariants(props?: Parameters<typeof buttonRecipe>[0]) {
+  return cn(buttonRecipe(props))
+}
+
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonRecipe> & {
+    /** Work started by this button is running: shows a spinner and blocks clicks. */
+    loading?: boolean
+  }
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  disabled = false,
+  loading = false,
+  "aria-busy": ariaBusy,
+  children,
+  ...props
+}: ButtonProps) {
+  // A caller may mark the button busy itself; that blocks it like `loading`.
+  const isBusy = loading || ariaBusy === true || ariaBusy === "true"
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      data-loading={isBusy || undefined}
+      aria-busy={ariaBusy ?? (loading || undefined)}
+      disabled={disabled || isBusy}
+      className={buttonVariants({ variant, size, className })}
+      {...props}
+    >
+      {isBusy && <Spinner data-slot="button-spinner" role="presentation" aria-hidden aria-label={undefined} />}
+      {children}
+    </ButtonPrimitive>
+  )
+}
+
+export { Button, buttonVariants }
+export type { ButtonProps }

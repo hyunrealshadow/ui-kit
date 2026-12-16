@@ -1,0 +1,175 @@
+# @hyunrealshadow/ui
+
+shadcn/ui (base-vega, Base UI) components shared by identity, acme-manager and
+later projects. Merged from both: identity's cursor and disabled-state fixes,
+acme-manager's state colour system (hover / pressed / selected / subtle fills).
+
+## Install
+
+Published to GitHub Packages, which needs a token even to install a public
+package: a GitHub personal access token (classic) with `read:packages`. In the
+app's `.npmrc` (commit it; the token comes from the environment):
+
+```ini
+@hyunrealshadow:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```sh
+GITHUB_TOKEN=ghp_… pnpm add @hyunrealshadow/ui
+```
+
+In GitHub Actions, `GITHUB_TOKEN` works as is once the app's repository has
+been given read access to the package (package settings → Manage Actions
+access).
+
+## Use
+
+```css
+/* app.css */
+@import "@hyunrealshadow/ui/styles.css";
+```
+
+```tsx
+import { Button } from "@hyunrealshadow/ui/components/button"
+import { UiLabelsProvider } from "@hyunrealshadow/ui/lib/labels"
+
+// Once, near the root: the text the components show on their own.
+<UiLabelsProvider labels={{ close: t("common.close"), loading: t("common.loading") }}>
+```
+
+Dark mode follows a `.dark` class on `<html>`.
+
+## Text and i18n
+
+The library has no i18n dependency. The few texts the components show or
+announce on their own (close buttons, loading, empty table, sort tooltip,
+sidebar) default to English and are overridden at two levels:
+
+1. For the whole app, by `UiLabelsProvider`, filled from the app's own i18n
+   (`UiLabels` in `src/lib/labels.tsx` lists every key):
+
+   ```tsx
+   // react-i18next
+   const { t } = useTranslation()
+   const labels = useMemo(() => ({
+     close: t("common.close"),
+     tableEmpty: t("table.empty"),
+     sortBy: (column: string) => t("table.sortBy", { column }),
+   }), [t])
+
+   // react-intl
+   const intl = useIntl()
+   const labels = useMemo(() => ({
+     close: intl.formatMessage({ id: "close" }),
+     sortBy: (column: string) => intl.formatMessage({ id: "sortBy" }, { column }),
+   }), [intl])
+
+   <UiLabelsProvider labels={labels}>…</UiLabelsProvider>
+   ```
+
+   Keys left out keep their default; providers can nest, an inner one
+   overriding only the keys it gives.
+
+2. For one component, by a prop: `closeLabel` (Dialog, DialogFooter, Sheet),
+   `emptyState` and `loadingLabel` (DataTable), `aria-label` (Spinner,
+   Breadcrumb).
+
+Peer dependencies: `react`, `react-dom`, `@base-ui/react`, `lucide-react`,
+`sonner`, `tailwindcss` (v4).
+
+## Theming
+
+The library ships no brand colour: by default everything is neutral. An app
+sets its theme in its own CSS, after the import:
+
+```css
+:root {
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+}
+.dark {
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-text: oklch(0.707 0.165 254.624); /* brand as text, lighter on dark */
+}
+```
+
+Setting `--primary` is enough: hover, pressed, selected, list-highlight, focus
+ring, sidebar and link colours are derived from it. Any derived token can
+still be overridden on its own. `src/styles/tokens.css` lists all tokens,
+which ones are inputs and which are derived. The library declares them on
+`:where(:root)`, so a plain `:root` / `.dark` rule in the app always wins.
+Set them on `<html>`, not on a nested element: derived tokens are computed
+there.
+
+Further up, in order of reach:
+
+- `className` on any component (merged with `cn`, so it replaces conflicting
+  utilities);
+- `buttonVariants(...)` and the other exported `cva` variants, to style a
+  link or another element like a component;
+- `tokens.css` alone for pages that are not React (e.g. a server-rendered
+  error page): `@import "@hyunrealshadow/ui/styles/tokens.css"`.
+
+## Smaller CSS
+
+`styles.css` generates the classes of every component (about 20 kB gzip). To
+generate only those an app uses, import the core and one sources file per
+component used. Each sources file also covers the components it uses (Dialog
+brings Button and ScrollArea):
+
+```css
+@import "@hyunrealshadow/ui/styles/core.css";
+@import "@hyunrealshadow/ui/sources/button.css";
+@import "@hyunrealshadow/ui/sources/dialog.css";
+```
+
+A component left out renders unstyled, so add its sources line together with
+its first import. JavaScript needs nothing: one module per component and
+`sideEffects` limited to CSS, so the bundler drops what is not imported.
+
+## Rules the components follow
+
+- **Disabled controls stay under the pointer**, show `cursor: not-allowed`,
+  and guard their hover / pressed / open styles with
+  `not-disabled:not-data-disabled:not-aria-disabled:`. Do not use
+  `pointer-events-none` for disabled (the cursor would not show). Exception:
+  sidebar links, where an `<a aria-disabled>` must not navigate.
+- **Loading** (`loading` or `aria-busy` on Button): spinner in place of the
+  leading icon, clicks blocked, full opacity, `cursor: progress`.
+- **Cursors** for ARIA widgets, labels of choice controls and native inputs
+  are set in `src/styles/base.css`, in the base layer so a utility can
+  override them.
+- **Links** in running text are always underlined (`link-underline`
+  utility): with a neutral theme, colour alone would not set them apart.
+- **States** use the derived tokens (`bg-selected`, `hover:bg-surface-hover`,
+  `bg-destructive-subtle`…), never an ad-hoc opacity of `--primary`.
+
+## Develop
+
+```sh
+pnpm install
+pnpm typecheck
+pnpm build            # dist/: JS + .d.ts per module, styles, sources/*.css
+```
+
+Adding a shadcn component:
+
+```sh
+pnpm dlx shadcn@latest add <name>   # writes src/components/<name>.tsx
+pnpm fix-imports                    # moves it to <name>/, fixes its imports
+```
+
+Then apply the rules above to it (disabled cursor, tokens, labels instead of
+hard-coded text). `pnpm sync:shadcn-css` refreshes the vendored
+`src/styles/shadcn.css` after upgrading the `shadcn` dev dependency.
+
+## Release
+
+```sh
+pnpm version patch          # or minor / major: bumps package.json, commits, tags v…
+git push --follow-tags
+```
+
+The tag starts `.github/workflows/publish.yml`, which typechecks, builds and
+publishes to GitHub Packages.

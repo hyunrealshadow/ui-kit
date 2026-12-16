@@ -1,0 +1,4 @@
+/* The whole library: core plus the classes of every component. */
+@import "./core.css";
+
+@source "../components";

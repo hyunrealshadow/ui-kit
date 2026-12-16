@@ -1,0 +1,15 @@
+/*
+ * Everything the components need except the @source of their class names:
+ * Tailwind, animations, the Inter font, tokens and base rules. Import this
+ * instead of index.css to pick which components' classes are generated
+ * (see README, "Smaller CSS").
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+@import "@fontsource-variable/inter";
+@import "./tokens.css";
+@import "./base.css";
+
+/* Dark mode follows a `.dark` class on <html> (or any ancestor). */
+@custom-variant dark (&:is(.dark, .dark *));

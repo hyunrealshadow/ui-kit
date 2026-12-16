@@ -1,0 +1,104 @@
+/*
+ * Variants, utilities and base rules the components rely on. Needs Tailwind
+ * (imported by index.css); tokens.css provides the colours.
+ */
+
+/* A trigger whose popup (menu, select, popover) is open. A disclosure that
+   shows a panel in place is not "open" in this sense: it has no popup. */
+@custom-variant open (&[aria-haspopup][aria-expanded="true"]);
+
+/* Text that navigates or opens something: always underlined so it reads as
+   clickable whatever its colour, with the line strengthening on hover.
+   The colour at rest is --link-underline (tokens.css). */
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: 4px;
+  transition-property: text-decoration-color;
+  transition-duration: 150ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    /* Native controls (and anything using accent-color) take the brand color. */
+    accent-color: var(--primary);
+    /* Thin, theme-coloured scrollbars where a ScrollArea isn't used. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary-text) 22%, transparent);
+  }
+
+  /*
+   * Cursors. Tailwind v4's preflight leaves buttons on the default arrow.
+   * These rules live in the base layer, so a component can still choose
+   * its own with a utility (the sidebar rail's resize cursor, a loading
+   * button's progress cursor).
+   *
+   * Interactive controls show a pointer, including Base UI widgets that
+   * render non-button elements with an ARIA role. Disabled and busy controls
+   * show not-allowed: components keep them under the pointer (no
+   * pointer-events-none) and guard their hover styles instead, so the cursor
+   * tells why nothing happens. Text entry keeps its own cursor.
+   */
+  :is(
+      button,
+      summary,
+      select,
+      [role="button"],
+      [role="combobox"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="radio"],
+      [role="checkbox"],
+      [role="switch"],
+      [role="tab"],
+      input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"])
+    ):not(:disabled, [aria-disabled="true"], [data-disabled], [aria-busy="true"], [data-loading], [data-pending], input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, [contenteditable]:not([contenteditable="false"])) {
+    cursor: pointer;
+  }
+
+  input[type="file"]:not(:disabled)::file-selector-button {
+    cursor: pointer;
+  }
+
+  :is(
+      button,
+      select,
+      [role="button"],
+      [role="option"],
+      [role="radio"],
+      [role="checkbox"],
+      [role="switch"],
+      [role="tab"],
+      input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"])
+    ):is(:disabled, [aria-disabled="true"], [data-disabled], [aria-busy="true"], [data-loading], [data-pending]) {
+    cursor: not-allowed;
+  }
+
+  /* A label wrapping a choice control, or the label of a Field holding one,
+     takes the control's cursor: clicking it toggles the control. */
+  label:has(:is([role="radio"], [role="checkbox"], [role="switch"], input[type="checkbox"], input[type="radio"]):not(:disabled, [aria-disabled="true"], [data-disabled])),
+  [data-slot="field"]:not([data-disabled="true"]):has(:is([role="radio"], [role="checkbox"], [role="switch"], input[type="checkbox"], input[type="radio"]):not(:disabled, [aria-disabled="true"], [data-disabled])) > label {
+    cursor: pointer;
+  }
+
+  label:has(:is([role="radio"], [role="checkbox"], [role="switch"], input[type="checkbox"], input[type="radio"]):is(:disabled, [aria-disabled="true"], [data-disabled])),
+  [data-slot="field"]:has(:is([role="radio"], [role="checkbox"], [role="switch"], input[type="checkbox"], input[type="radio"]):is(:disabled, [aria-disabled="true"], [data-disabled])) > label,
+  [data-slot="field"][data-disabled="true"] > label {
+    cursor: not-allowed;
+  }
+}
