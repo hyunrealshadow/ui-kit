@@ -7,8 +7,15 @@ acme-manager's state colour system (hover / pressed / selected / subtle fills).
 ## Install
 
 ```sh
-pnpm add @unrealshadow/ui-kit
+pnpm add @unrealshadow/ui-kit @base-ui/react date-fns @date-fns/tz
 ```
+
+Install `date-fns` and `@date-fns/tz` in the app even if it does not use
+them: they are optional peers of `@base-ui/react`, and this library has
+them. Without them in the app, pnpm makes two copies of `@base-ui/react`
+(one for the app, one for the library), whose React contexts do not meet:
+an app's `Combobox` around a library `ComboboxTrigger` then fails with
+"ComboboxRootContext is missing".
 
 ## Use
 
