@@ -1,4 +1,4 @@
-# @hyunrealshadow/ui
+# @unrealshadow/ui-kit
 
 shadcn/ui (base-vega, Base UI) components shared by identity, acme-manager and
 later projects. Merged from both: identity's cursor and disabled-state fixes,
@@ -6,33 +6,20 @@ acme-manager's state colour system (hover / pressed / selected / subtle fills).
 
 ## Install
 
-Published to GitHub Packages, which needs a token even to install a public
-package: a GitHub personal access token (classic) with `read:packages`. In the
-app's `.npmrc` (commit it; the token comes from the environment):
-
-```ini
-@hyunrealshadow:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
 ```sh
-GITHUB_TOKEN=ghp_… pnpm add @hyunrealshadow/ui
+pnpm add @unrealshadow/ui-kit
 ```
-
-In GitHub Actions, `GITHUB_TOKEN` works as is once the app's repository has
-been given read access to the package (package settings → Manage Actions
-access).
 
 ## Use
 
 ```css
 /* app.css */
-@import "@hyunrealshadow/ui/styles.css";
+@import "@unrealshadow/ui-kit/styles.css";
 ```
 
 ```tsx
-import { Button } from "@hyunrealshadow/ui/components/button"
-import { UiLabelsProvider } from "@hyunrealshadow/ui/lib/labels"
+import { Button } from "@unrealshadow/ui-kit/components/button"
+import { UiLabelsProvider } from "@unrealshadow/ui-kit/lib/labels"
 
 // Once, near the root: the text the components show on their own.
 <UiLabelsProvider labels={{ close: t("common.close"), loading: t("common.loading") }}>
@@ -109,7 +96,7 @@ Further up, in order of reach:
 - `buttonVariants(...)` and the other exported `cva` variants, to style a
   link or another element like a component;
 - `tokens.css` alone for pages that are not React (e.g. a server-rendered
-  error page): `@import "@hyunrealshadow/ui/styles/tokens.css"`.
+  error page): `@import "@unrealshadow/ui-kit/styles/tokens.css"`.
 
 ## Smaller CSS
 
@@ -119,9 +106,9 @@ component used. Each sources file also covers the components it uses (Dialog
 brings Button and ScrollArea):
 
 ```css
-@import "@hyunrealshadow/ui/styles/core.css";
-@import "@hyunrealshadow/ui/sources/button.css";
-@import "@hyunrealshadow/ui/sources/dialog.css";
+@import "@unrealshadow/ui-kit/styles/core.css";
+@import "@unrealshadow/ui-kit/sources/button.css";
+@import "@unrealshadow/ui-kit/sources/dialog.css";
 ```
 
 A component left out renders unstyled, so add its sources line together with
@@ -166,10 +153,13 @@ hard-coded text). `pnpm sync:shadcn-css` refreshes the vendored
 
 ## Release
 
+Published to npm from your machine (`npm login` first):
+
 ```sh
 pnpm version patch          # or minor / major: bumps package.json, commits, tags v…
+pnpm publish                # builds (prepublishOnly) and publishes
 git push --follow-tags
 ```
 
-The tag starts `.github/workflows/publish.yml`, which typechecks, builds and
-publishes to GitHub Packages.
+CI (`.github/workflows/ci.yml`) typechecks and builds every push and pull
+request; it does not publish.

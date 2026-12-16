@@ -1,5 +1,5 @@
 {
-  "name": "@hyunrealshadow/ui",
+  "name": "@unrealshadow/ui-kit",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "git+https://github.com/hyunrealshadow/ui-kit.git"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public"
   },
   "type": "module",
   "files": [
