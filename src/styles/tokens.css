@@ -214,3 +214,17 @@
         --link-underline: color-mix(in oklab, currentColor 50%, transparent);
     }
 }
+
+/* A focus ring in pure black or white outweighs everything around it. Keep the
+   brand's hue but hold its lightness to mid-range, where a blue brand already
+   sits, so every theme gets a ring of similar weight. Browsers without
+   relative colours keep the brand colour as it is. */
+@supports (color: oklch(from red l c h)) {
+    :where(:root) {
+        --ring: oklch(from var(--primary-text) max(l, 0.45) c h);
+
+        @variant dark {
+            --ring: oklch(from var(--primary-text) min(l, 0.72) c h);
+        }
+    }
+}
