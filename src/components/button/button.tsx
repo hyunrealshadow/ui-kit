@@ -1,4 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -10,7 +11,10 @@ import { Spinner } from "../spinner/spinner.js"
  *   rest → hover → pressed (active) ; open = hover, kept while a popup the
  *   button opened is showing ; focus-visible ring ; disabled at half
  *   opacity with a not-allowed cursor ; loading: a spinner in place of the
- *   leading icon, clicks blocked, full opacity, a progress cursor.
+ *   leading icon, clicks blocked, full opacity, a progress cursor, unless the
+ *   caller disabled the button as well, which keeps the disabled look. The
+ *   leading icon is the svg the button starts with, before any text, or one
+ *   marked data-icon="inline-start"; callers need not mark or swap it.
  *
  * Hover, pressed and open are guarded with not-disabled / not-data-disabled /
  * not-aria-disabled: a disabled button keeps receiving the pointer (so the
@@ -20,7 +24,7 @@ import { Spinner } from "../spinner/spinner.js"
  * Pages pick a variant and size and never restyle a state.
  */
 const buttonRecipe = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-loading:cursor-progress data-loading:disabled:opacity-100 data-loading:data-disabled:opacity-100 data-loading:aria-disabled:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-loading:[&_[data-icon=inline-start]]:hidden",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-loading:not-data-[loading=disabled]:cursor-progress data-loading:not-data-[loading=disabled]:disabled:opacity-100 data-loading:not-data-[loading=disabled]:data-disabled:opacity-100 data-loading:not-data-[loading=disabled]:aria-disabled:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-loading:[&>svg[data-button-leading]]:hidden data-loading:[&_[data-icon=inline-start]]:hidden",
   {
     variants: {
       variant: {
@@ -69,6 +73,24 @@ const buttonRecipe = cva(
   }
 )
 
+type LeadingProps = { "data-button-leading"?: string }
+
+/**
+ * Marks the element a button starts with, so loading can put the spinner in
+ * its place. Only an svg is hidden: text first means no leading icon, and a
+ * trailing icon is never the first child. A leading fragment is searched too.
+ */
+function markLeading(children: ReactNode): ReactNode {
+  const items = Children.toArray(children)
+  const [first, ...rest] = items
+  if (!isValidElement<{ children?: ReactNode }>(first)) return items
+  const marked =
+    first.type === Fragment
+      ? cloneElement(first, undefined, markLeading(first.props.children))
+      : cloneElement(first as ReactElement<LeadingProps>, { "data-button-leading": "" })
+  return [marked, ...rest]
+}
+
 // Merged here so links styled as buttons resolve conflicting utilities
 // (e.g. border-transparent vs border-border) exactly as Button does.
 function buttonVariants(props?: Parameters<typeof buttonRecipe>[0]) {
@@ -96,14 +118,15 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      data-loading={isBusy || undefined}
+      // "disabled" when the caller disabled it too: it keeps the disabled look.
+      data-loading={isBusy ? (disabled ? "disabled" : "") : undefined}
       aria-busy={ariaBusy ?? (loading || undefined)}
       disabled={disabled || isBusy}
       className={buttonVariants({ variant, size, className })}
       {...props}
     >
       {isBusy && <Spinner data-slot="button-spinner" role="presentation" aria-hidden aria-label={undefined} />}
-      {children}
+      {markLeading(children)}
     </ButtonPrimitive>
   )
 }

@@ -130,7 +130,10 @@ its first import. JavaScript needs nothing: one module per component and
   `pointer-events-none` for disabled (the cursor would not show). Exception:
   sidebar links, where an `<a aria-disabled>` must not navigate.
 - **Loading** (`loading` or `aria-busy` on Button): spinner in place of the
-  leading icon, clicks blocked, full opacity, `cursor: progress`.
+  leading icon, clicks blocked, full opacity, `cursor: progress`. Loading and
+  `disabled` together keep the disabled look (half opacity, not-allowed). The button
+  finds the leading icon itself (the `svg` it starts with); callers do not
+  hide or swap it.
 - **Cursors** for ARIA widgets, labels of choice controls and native inputs
   are set in `src/styles/base.css`, in the base layer so a utility can
   override them.
