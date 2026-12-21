@@ -141,6 +141,10 @@ its first import. JavaScript needs nothing: one module per component and
   utility): with a neutral theme, colour alone would not set them apart.
   A focused link button gets the ghost hover tint behind it instead of a
   ring, which would press on the neighbouring characters.
+- **Notifications** of an operation's outcome go through `flash` and one
+  `<Flashbar />` at the top of the content, not a corner toast. One line
+  each; several fold under the newest. A success closes after 5 s, a warning
+  or an error stays until closed.
 - **States** use the derived tokens (`bg-selected`, `hover:bg-surface-hover`,
   `bg-destructive-subtle`…), never an ad-hoc opacity of `--primary`.
 

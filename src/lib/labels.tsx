@@ -10,6 +10,12 @@ export interface UiLabels {
   close: string
   /** Accessible name of a spinner. */
   loading: string
+  /** Accessible name of the region that lists page notifications. */
+  notifications: string
+  /** The count that opens the notifications folded under the newest. */
+  notificationsExpand: (count: number) => string
+  /** The same button once they are open. */
+  notificationsCollapse: string
   /** Accessible name of a breadcrumb trail. */
   breadcrumb: string
   /** Title and description of the sidebar when it opens as a sheet on mobile. */
@@ -28,6 +34,9 @@ export interface UiLabels {
 const defaultLabels: UiLabels = {
   close: "Close",
   loading: "Loading",
+  notifications: "Notifications",
+  notificationsExpand: (count) => `Show all ${count} notifications`,
+  notificationsCollapse: "Show only the latest notification",
   breadcrumb: "Breadcrumb",
   sidebarTitle: "Sidebar",
   sidebarDescription: "Displays the mobile sidebar.",
