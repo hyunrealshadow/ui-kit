@@ -139,6 +139,8 @@ its first import. JavaScript needs nothing: one module per component and
   override them.
 - **Links** in running text are always underlined (`link-underline`
   utility): with a neutral theme, colour alone would not set them apart.
+  A focused link button gets the ghost hover tint behind it instead of a
+  ring, which would press on the neighbouring characters.
 - **States** use the derived tokens (`bg-selected`, `hover:bg-surface-hover`,
   `bg-destructive-subtle`…), never an ad-hoc opacity of `--primary`.
 

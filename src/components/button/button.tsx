@@ -59,7 +59,17 @@ const buttonRecipe = cva(
     },
     compoundVariants: [
       // A link sits in running text: no box of its own, whatever the size.
-      { variant: "link", className: "h-auto rounded-sm p-0 has-data-[icon]:p-0" },
+      // It flows as text, so its words keep the line's baseline and an icon
+      // sits on that line as a glyph would. A border or ring would press on
+      // the neighbouring characters, so focus lays the ghost button's hover
+      // tint behind the link instead and draws its underline at full
+      // strength; the tint's padding is taken back by a negative margin, so
+      // the line does not move. Invalid turns the text red, the tint too.
+      {
+        variant: "link",
+        className:
+          "-mx-1 -my-0.5 inline-block h-auto rounded-sm px-1 py-0.5 has-data-[icon]:px-1 has-data-[icon=inline-end]:px-1 has-data-[icon=inline-start]:px-1 [&>svg]:inline-block [&>svg]:me-1 [&>svg]:align-[-3px] [&>svg:not(:first-child)]:ms-1 [&>svg:not(:first-child)]:me-0 focus-visible:border-transparent focus-visible:bg-secondary focus-visible:ring-0 focus-visible:decoration-current aria-invalid:border-transparent aria-invalid:ring-0 aria-invalid:text-destructive dark:aria-invalid:border-transparent dark:aria-invalid:ring-0 focus-visible:aria-invalid:bg-destructive-subtle",
+      },
       // An icon button shows only the spinner while loading.
       {
         size: ["icon", "icon-xs", "icon-sm", "icon-lg"],
