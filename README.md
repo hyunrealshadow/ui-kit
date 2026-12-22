@@ -85,6 +85,8 @@ sets its theme in its own CSS, after the import:
 .dark {
   --primary: oklch(0.546 0.245 262.881);
   --primary-text: oklch(0.707 0.165 254.624); /* brand as text, lighter on dark */
+  --primary-edge: transparent; /* the border below is for a near-white primary */
+  --primary-clip: border-box;
 }
 ```
 
@@ -96,6 +98,12 @@ can still be overridden on its own. `src/styles/tokens.css` lists all tokens,
 which ones are inputs and which are derived. The library declares them on
 `:where(:root)`, so a plain `:root` / `.dark` rule in the app always wins. Set
 them on `<html>`, not on a nested element: derived tokens are computed there.
+
+On dark, the neutral primary is near-white, and a light shape on a dark ground
+looks larger than it is. Its button therefore wears the outline button's border
+(`--primary-edge`) with the fill kept inside it (`--primary-clip`), so the two
+look the same size side by side. A coloured primary does not need this; turn it
+off as above.
 
 Further up, in order of reach:
 

@@ -22,6 +22,12 @@
   }
 }
 
+/* How far the primary button's fill reaches: over its border or only up to it
+   (--primary-clip, tokens.css). */
+@utility clip-primary {
+  background-clip: var(--primary-clip);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

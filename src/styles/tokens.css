@@ -26,6 +26,15 @@
  *   still gets every state. Override one when the formula does not suit the
  *   brand (e.g. a hover that darkens instead of fading).
  *     --primary-hover / --primary-active     the solid fill's hover and press
+ *     --primary-edge / --primary-clip        the primary button's border, and
+ *                                            whether the fill runs under it
+ *                                            (border-box) or stops at it
+ *                                            (padding-box). On dark the neutral
+ *                                            near-white fill looks larger than
+ *                                            an outline button of the same size,
+ *                                            so it gets the same border. A darker
+ *                                            brand needs none of it: set
+ *                                            transparent and border-box in .dark
  *     --primary-text                         brand as text, lines, focus rings
  *     --primary-text-subtle                  brand lines at rest
  *     --tint                                 hue of the tints below
@@ -95,6 +104,7 @@
     --color-primary: var(--primary);
     --color-primary-hover: var(--primary-hover);
     --color-primary-active: var(--primary-active);
+    --color-primary-edge: var(--primary-edge);
     --color-link: var(--link);
     --color-primary-text: var(--primary-text);
     --color-primary-text-subtle: var(--primary-text-subtle);
@@ -147,6 +157,8 @@
     /* Derived */
     --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--background));
     --primary-active: color-mix(in oklab, var(--primary) 75%, var(--background));
+    --primary-edge: transparent;
+    --primary-clip: border-box;
     --primary-text: var(--primary);
     --primary-text-subtle: color-mix(in oklab, var(--primary-text) 50%, transparent);
     --secondary: color-mix(in oklab, var(--foreground) 6%, transparent);
@@ -196,7 +208,8 @@
         --warning: oklch(0.769 0.188 70.08);
         --link: oklch(0.72 0.12 256);
         --border: oklch(1 0 0 / 10%);
-        --input: oklch(1 0 0 / 15%);
+        /* Strong enough to show a control's full outline beside a solid button. */
+        --input: oklch(1 0 0 / 25%);
         --sidebar: oklch(0.205 0 0);
         --sidebar-foreground: oklch(0.985 0 0);
         --sidebar-border: oklch(1 0 0 / 10%);
@@ -204,6 +217,8 @@
         /* Derived: only those whose formula differs. Tints take a higher
            alpha: a thin translucent line or fill sinks into a dark
            background. The rest recompute from the dark inputs. */
+        --primary-edge: var(--input);
+        --primary-clip: padding-box;
         --primary-text-subtle: color-mix(in oklab, var(--primary-text) 80%, transparent);
         --secondary: color-mix(in oklab, var(--foreground) 10%, transparent);
         --secondary-hover: color-mix(in oklab, var(--foreground) 15%, transparent);
@@ -212,8 +227,9 @@
         --selected: color-mix(in oklab, var(--tint) 20%, transparent);
         --selected-hover: color-mix(in oklab, var(--tint) 28%, transparent);
         --selected-border: color-mix(in oklab, var(--tint) 50%, transparent);
-        --surface-hover: oklch(1 0 0 / 7.5%);
-        --surface-active: oklch(1 0 0 / 11%);
+        /* Above the 7.5% a control rests at (30% of --input). */
+        --surface-hover: oklch(1 0 0 / 11%);
+        --surface-active: oklch(1 0 0 / 15%);
         --destructive-subtle: color-mix(in oklab, var(--destructive) 20%, transparent);
         --destructive-subtle-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
         --destructive-subtle-active: color-mix(in oklab, var(--destructive) 38%, transparent);
