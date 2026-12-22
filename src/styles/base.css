@@ -7,8 +7,9 @@
    shows a panel in place is not "open" in this sense: it has no popup. */
 @custom-variant open (&[aria-haspopup][aria-expanded="true"]);
 
-/* Text that navigates or opens something: always underlined so it reads as
-   clickable whatever its colour, with the line strengthening on hover.
+/* The underline of a link within a sentence, and of link buttons: there at
+   rest, whatever the text's colour, and strengthening on hover. The Link
+   component adds the link colour and has a variant for links on their own.
    The colour at rest is --link-underline (tokens.css). */
 @utility link-underline {
   text-decoration-line: underline;

@@ -16,6 +16,10 @@
  *     --background, --foreground, --card*, --popover*, --muted*, --border,
  *     --input, --radius                      the neutral surfaces
  *     --destructive, --success, --warning    status colours
+ *     --link                                 link text. Blue by default, not the
+ *                                            brand: a neutral brand could not set
+ *                                            links apart. A coloured brand can
+ *                                            point it at --primary-text
  *     --chart-1 … --chart-5                  chart series
  *
  *   Derived: computed from the inputs, so a theme that sets only --primary
@@ -23,7 +27,7 @@
  *   brand (e.g. a hover that darkens instead of fading).
  *     --primary-hover / --primary-active     the solid fill's hover and press
  *     --primary-text                         brand as text, lines, focus rings
- *     --primary-text-subtle                  link underlines at rest
+ *     --primary-text-subtle                  brand lines at rest
  *     --tint                                 hue of the tints below
  *     --accent                               highlight of list items (menu,
  *                                            select, sidebar)
@@ -91,6 +95,7 @@
     --color-primary: var(--primary);
     --color-primary-hover: var(--primary-hover);
     --color-primary-active: var(--primary-active);
+    --color-link: var(--link);
     --color-primary-text: var(--primary-text);
     --color-primary-text-subtle: var(--primary-text-subtle);
     --color-popover-foreground: var(--popover-foreground);
@@ -124,6 +129,9 @@
     /* Text-strength green (Tailwind green-700). */
     --success: oklch(0.527 0.154 150.069);
     --warning: oklch(0.666 0.179 58.318);
+    /* Softer than a brand blue, as a table may hold many links, but at least
+       4.5:1 on a badge or code chip too. */
+    --link: oklch(0.54 0.19 264);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --chart-1: oklch(0.87 0 0);
@@ -186,6 +194,7 @@
         /* Lighter text (green-400) on a deeper tint, as for the other scales. */
         --success: oklch(0.792 0.209 151.711);
         --warning: oklch(0.769 0.188 70.08);
+        --link: oklch(0.72 0.12 256);
         --border: oklch(1 0 0 / 10%);
         --input: oklch(1 0 0 / 15%);
         --sidebar: oklch(0.205 0 0);

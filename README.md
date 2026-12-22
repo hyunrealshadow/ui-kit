@@ -89,12 +89,13 @@ sets its theme in its own CSS, after the import:
 ```
 
 Setting `--primary` is enough: hover, pressed, selected, list-highlight, focus
-ring, sidebar and link colours are derived from it. Any derived token can
-still be overridden on its own. `src/styles/tokens.css` lists all tokens,
+ring and sidebar colours are derived from it. Links are the exception: `--link`
+is blue whatever the brand, so they stand out in a neutral theme. A coloured
+brand can take them over with `--link: var(--primary-text)`. Any derived token
+can still be overridden on its own. `src/styles/tokens.css` lists all tokens,
 which ones are inputs and which are derived. The library declares them on
-`:where(:root)`, so a plain `:root` / `.dark` rule in the app always wins.
-Set them on `<html>`, not on a nested element: derived tokens are computed
-there.
+`:where(:root)`, so a plain `:root` / `.dark` rule in the app always wins. Set
+them on `<html>`, not on a nested element: derived tokens are computed there.
 
 Further up, in order of reach:
 
@@ -137,8 +138,13 @@ its first import. JavaScript needs nothing: one module per component and
 - **Cursors** for ARIA widgets, labels of choice controls and native inputs
   are set in `src/styles/base.css`, in the base layer so a utility can
   override them.
-- **Links** in running text are always underlined (`link-underline`
-  utility): with a neutral theme, colour alone would not set them apart.
+- **Links** take the link colour (`--link`), through `Link`. On its own (table
+  cell, detail field, chip) a link is underlined on hover only; within a
+  sentence (`variant="inline"`) always, as colour alone does not set it apart
+  for everyone. Breadcrumbs, sidebar and tabs do not use the link colour:
+  their place already says they can be clicked. A badge states a status or
+  category and is not a link: show the link as plain text, with an icon if its
+  kind needs telling.
   A focused link button gets the ghost hover tint behind it instead of a
   ring, which would press on the neighbouring characters.
 - **Notifications** of an operation's outcome go through `flash` and one

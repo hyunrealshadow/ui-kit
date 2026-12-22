@@ -41,7 +41,7 @@ const buttonRecipe = cva(
           "text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-secondary not-disabled:not-data-disabled:not-aria-disabled:active:bg-secondary-hover not-disabled:not-data-disabled:not-aria-disabled:open:bg-secondary",
         destructive:
           "bg-destructive-subtle bg-clip-border text-destructive not-disabled:not-data-disabled:not-aria-disabled:hover:bg-destructive-subtle-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-destructive-subtle-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-destructive-subtle-hover focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
-        link: "text-primary-text link-underline",
+        link: "text-link link-underline",
       },
       size: {
         default:
