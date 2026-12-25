@@ -28,7 +28,8 @@ const buttonRecipe = cva(
   {
     variants: {
       variant: {
-        // Filled variants draw their fill under the transparent border (bg-clip-border):
+        // Filled variants, and ghost once hovered or open, draw their fill under the
+        // transparent border (bg-clip-border):
         // clipped to the padding box it would be 2px smaller than an outline button,
         // and painting the border the same color leaves an antialiasing seam.
         // The primary fill decides by token (--primary-edge, --primary-clip): a
@@ -41,7 +42,7 @@ const buttonRecipe = cva(
         outline:
           "border-border bg-background bg-clip-padding text-foreground shadow-xs not-disabled:not-data-disabled:not-aria-disabled:hover:bg-surface-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-surface-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-surface-hover dark:border-input dark:bg-input/30 dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-surface-hover dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-surface-active dark:not-disabled:not-data-disabled:not-aria-disabled:open:bg-surface-hover",
         ghost:
-          "bg-clip-padding text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-secondary not-disabled:not-data-disabled:not-aria-disabled:active:bg-secondary-hover not-disabled:not-data-disabled:not-aria-disabled:open:bg-secondary",
+          "bg-clip-border text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:bg-secondary not-disabled:not-data-disabled:not-aria-disabled:active:bg-secondary-hover not-disabled:not-data-disabled:not-aria-disabled:open:bg-secondary",
         destructive:
           "bg-destructive-subtle bg-clip-border text-destructive not-disabled:not-data-disabled:not-aria-disabled:hover:bg-destructive-subtle-hover not-disabled:not-data-disabled:not-aria-disabled:active:bg-destructive-subtle-active not-disabled:not-data-disabled:not-aria-disabled:open:bg-destructive-subtle-hover focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         link: "text-link link-underline",
