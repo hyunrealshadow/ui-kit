@@ -33,7 +33,7 @@ function TabsList({
     <div data-slot="tabs-bar" className="flex min-h-11 items-end gap-3 border-b">
       <TabsPrimitive.List
         data-slot="tabs-list"
-        className={cn("-mb-px flex min-w-0 items-end gap-6 overflow-x-auto", className)}
+        className={cn("-mb-px flex min-w-0 items-end overflow-x-auto", className)}
         {...props}
       />
       {actions && <div className="ml-auto flex shrink-0 items-center gap-2 pb-2">{actions}</div>}
@@ -54,7 +54,7 @@ function TabsTrigger({
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none",
+        "relative inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none",
         "not-disabled:not-data-disabled:not-aria-disabled:hover:text-foreground not-disabled:not-data-disabled:not-aria-disabled:hover:border-border",
         "data-active:border-primary-text data-active:text-foreground not-disabled:not-data-disabled:not-aria-disabled:data-active:hover:border-primary-text",
         "focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50",

@@ -9,11 +9,13 @@
 // one directory per component.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
+import { fileURLToPath } from "node:url"
 
 const root = new URL("../", import.meta.url)
 const dist = new URL("dist/", root)
 rmSync(dist, { recursive: true, force: true })
-execFileSync("tsc", ["-p", "tsconfig.build.json"], { cwd: root, stdio: "inherit" })
+const tsc = fileURLToPath(new URL("./bin/tsc", import.meta.resolve("typescript/package.json")))
+execFileSync(process.execPath, [tsc, "-p", "tsconfig.build.json"], { cwd: root, stdio: "inherit" })
 cpSync(new URL("src/styles", root), new URL("styles", dist), { recursive: true })
 
 const components = new URL("components/", dist)
