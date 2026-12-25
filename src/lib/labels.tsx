@@ -16,6 +16,9 @@ export interface UiLabels {
   notificationsExpand: (count: number) => string
   /** The same button once they are open. */
   notificationsCollapse: string
+  /** The button that opens the rest of a long notification, and the same button once open. */
+  showMore: string
+  showLess: string
   /** Accessible name of a breadcrumb trail. */
   breadcrumb: string
   /** Title and description of the sidebar when it opens as a sheet on mobile. */
@@ -37,6 +40,8 @@ const defaultLabels: UiLabels = {
   notifications: "Notifications",
   notificationsExpand: (count) => `Show all ${count} notifications`,
   notificationsCollapse: "Show only the latest notification",
+  showMore: "Show more",
+  showLess: "Show less",
   breadcrumb: "Breadcrumb",
   sidebarTitle: "Sidebar",
   sidebarDescription: "Displays the mobile sidebar.",

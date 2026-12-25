@@ -158,7 +158,8 @@ its first import. JavaScript needs nothing: one module per component and
 - **Notifications** of an operation's outcome go through `flash` and one
   `<Flashbar />` at the top of the content, not a corner toast. One line
   each; several fold under the newest. A success closes after 5 s, a warning
-  or an error stays until closed.
+  or an error stays until closed. A long message is cut after two lines
+  and opens on demand.
 - **States** use the derived tokens (`bg-selected`, `hover:bg-surface-hover`,
   `bg-destructive-subtle`…), never an ad-hoc opacity of `--primary`.
 

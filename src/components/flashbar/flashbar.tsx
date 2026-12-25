@@ -13,8 +13,11 @@ import { Button } from "../button/button.js"
  * the app shell renders them.
  *
  * A notification is one line: icon, title, then its description, wrapping
- * only when it must. Several stack into one: the newest shows, and a count
- * beside its close button opens the rest.
+ * only when it must. A long one, such as a raw server error, is cut after
+ * two lines; a button opens the rest, which scrolls within a limited height
+ * so it never pushes the page out of view. Several stack into one: the
+ * newest shows, and a count beside its close button opens the rest, about
+ * five at a time before the list scrolls.
  *
  * A success closes itself after a few seconds; a warning or an error stays
  * until it is closed, as it may ask for something to be done. A timer runs in
@@ -165,14 +168,40 @@ const icons: Record<FlashType, typeof InfoIcon> = {
   error: OctagonXIcon,
 }
 
-function Flash({ item, toggle }: { item: FlashItem; toggle?: React.ReactNode }) {
+/** The text of a notification, cut after two lines with a button to open the rest. */
+function FlashMessage({ item }: { item: FlashItem }) {
   const labels = useUiLabels()
-  const Icon = icons[item.type]
-  const urgent = item.type === "warning" || item.type === "error"
+  const textRef = React.useRef<HTMLParagraphElement>(null)
+  const textId = React.useId()
+  const [open, setOpen] = React.useState(false)
+  const [overflows, setOverflows] = React.useState(false)
+
+  // Only the cut text can tell whether it overflows; once open, keep the button.
+  React.useLayoutEffect(() => {
+    const text = textRef.current
+    if (!text || open) return
+    const measure = () => setOverflows(text.scrollHeight > text.clientHeight + 1)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(text)
+    return () => observer.disconnect()
+  }, [open, item.title, item.description])
+
   return (
-    <div data-slot="flash" data-type={item.type} role={urgent ? "alert" : "status"} className={flashVariants({ type: item.type })}>
-      <Icon aria-hidden="true" className="mt-2 size-4 shrink-0" />
-      <p className="min-w-0 flex-1 py-1.5 leading-5">
+    <div className="min-w-0 flex-1 py-1.5 leading-5">
+      <p
+        ref={textRef}
+        id={textId}
+        // Open, it may scroll: let the keyboard reach it.
+        tabIndex={open ? 0 : undefined}
+        className={cn(
+          "wrap-anywhere",
+          open
+            ? // Seven lines and a half: the cut line shows that there is more to scroll.
+              "max-h-37.5 overflow-y-auto overscroll-contain rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-current/40"
+            : "line-clamp-2"
+        )}
+      >
         <span data-slot="flash-title" className="font-medium">
           {item.title}
         </span>
@@ -182,6 +211,30 @@ function Flash({ item, toggle }: { item: FlashItem; toggle?: React.ReactNode }) 
           </span>
         ) : null}
       </p>
+      {overflows ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          className="mt-1 -ml-2 text-current"
+          aria-expanded={open}
+          aria-controls={textId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? labels.showLess : labels.showMore}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function Flash({ item, toggle }: { item: FlashItem; toggle?: React.ReactNode }) {
+  const labels = useUiLabels()
+  const Icon = icons[item.type]
+  const urgent = item.type === "warning" || item.type === "error"
+  return (
+    <div data-slot="flash" data-type={item.type} role={urgent ? "alert" : "status"} className={flashVariants({ type: item.type })}>
+      <Icon aria-hidden="true" className="mt-2 size-4 shrink-0" />
+      <FlashMessage item={item} />
       <div className="flex shrink-0 items-center gap-0.5">
         {item.action ? (
           <Button
@@ -248,17 +301,8 @@ function Flashbar({ className, ...props }: React.ComponentProps<"section">) {
       }}
       {...props}
     >
-      <div className="relative">
-        <Flash key={`${newest.id}:${newest.raised}`} item={newest} toggle={toggle} />
-        {/* Folded: the edges of the cards beneath show under the newest. */}
-        {stacked && !expanded ? (
-          <div aria-hidden="true" className="-mt-px">
-            <div className="mx-2 h-1 rounded-b-md border border-t-0 bg-background" />
-            {rest.length > 1 ? <div className="mx-4 h-1 rounded-b-md border border-t-0 bg-background" /> : null}
-          </div>
-        ) : null}
-      </div>
-      <div id={listId} hidden={!expanded} className="mt-1.5 flex flex-col gap-1.5">
+      <Flash key={`${newest.id}:${newest.raised}`} item={newest} toggle={toggle} />
+      <div id={listId} hidden={!expanded} className="mt-1.5 flex max-h-64 flex-col gap-1.5 overflow-y-auto *:shrink-0">
         {expanded ? rest.map((item) => <Flash key={`${item.id}:${item.raised}`} item={item} />) : null}
       </div>
     </section>
